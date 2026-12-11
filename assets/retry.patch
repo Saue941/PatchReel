@@ -1,0 +1,57 @@
+diff --git a/src/retry.ts b/src/retry.ts
+--- a/src/retry.ts
++++ b/src/retry.ts
+@@ -1,9 +1,14 @@
+ export interface RetryOptions {
+   attempts?: number;
+   delayMs?: number;
++  maxDelayMs?: number;
+ }
+ 
+ const DEFAULT_ATTEMPTS = 3;
++
++function retryDelay(base: number, limit: number, attempt: number) {
++  return Math.min(limit, base * 2 ** (attempt - 1));
++}
+ 
+ export async function retry<T>(
+   run: () => Promise<T>,
+@@ -11,13 +16,15 @@
+ ): Promise<T> {
+   const attempts = options.attempts ?? DEFAULT_ATTEMPTS;
+   const delayMs = options.delayMs ?? 250;
++  const maxDelayMs = options.maxDelayMs ?? 2_000;
+ 
+   for (let attempt = 1; attempt <= attempts; attempt += 1) {
+     try {
+       return await run();
+     } catch (error) {
+       if (attempt === attempts) throw error;
+-      await new Promise(resolve => setTimeout(resolve, delayMs));
++      const wait = retryDelay(delayMs, maxDelayMs, attempt);
++      await new Promise(resolve => setTimeout(resolve, wait));
+     }
+   }
+   throw new Error("No attempts available");
+diff --git a/tests/retry.test.ts b/tests/retry.test.ts
+--- a/tests/retry.test.ts
++++ b/tests/retry.test.ts
+@@ -5,4 +5,18 @@
+   it("returns the first successful result", async () => {
+     await expect(retry(async () => "ok")).resolves.toBe("ok");
+   });
++
++  it("限制重试等待时间", async () => {
++    vi.useFakeTimers();
++    try {
++      const run = vi.fn().mockRejectedValueOnce(new Error("retry"))
++        .mockResolvedValueOnce("ok");
++      const result = retry(run, { delayMs: 250, maxDelayMs: 80 });
++      await vi.advanceTimersByTimeAsync(80);
++      await expect(result).resolves.toBe("ok");
++      expect(run).toHaveBeenCalledTimes(2);
++    } finally {
++      vi.useRealTimers();
++    }
++  });
+ });

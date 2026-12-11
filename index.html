@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN" data-appearance="glass">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="把一份代码改动，变成可播放、可分享的讲解。">
+  <meta name="theme-color" content="#101113">
+  <title>PatchReel</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css" id="app-style">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <main id="home" class="home">
+    <div class="home-scene" aria-hidden="true">
+      <div class="scene-grid"></div><div class="scene-halo"></div>
+      <div class="scene-film film-back"></div><div class="scene-film film-middle"></div><div class="scene-film film-front"></div>
+    </div>
+    <div class="welcome">
+      <img class="welcome-mark" src="assets/mark.svg" alt="" width="64" height="64">
+      <h1>PatchReel</h1>
+      <p>把一份代码改动，变成可播放的讲解。</p>
+      <div class="welcome-actions">
+        <button class="primary hero-button" type="button" data-import>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>导入改动
+        </button>
+        <button class="secondary hero-button" type="button" id="example">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg>试用示例
+        </button>
+      </div>
+    </div>
+  </main>
+  <div id="workspace" class="workspace" hidden>
+    <header class="topbar glass">
+      <div class="topbar-inner">
+        <div class="brand"><img src="assets/mark.svg" alt="" width="26" height="26"><span>PatchReel</span></div>
+        <span class="top-file" id="current-file"></span>
+        <div class="top-actions">
+          <button class="subtle appearance-button" type="button" id="appearance" aria-label="外观：玻璃，切换为纯色" title="外观：玻璃，切换为纯色">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M7.5 15.5 15.5 7.5m-4 9 5-5"/></svg><span>玻璃</span>
+          </button>
+          <button class="subtle top-import" type="button" data-import>导入</button>
+          <button class="primary" type="button" id="open-export">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-4-4 4 4 4-4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg><span>导出 HTML</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="preview" class="preview"></main>
+    <div id="draft-status" class="draft-status" role="status"></div>
+  </div>
+
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-heading"><h2 id="import-title">导入改动</h2><button class="icon-button close" type="button" data-close aria-label="关闭">×</button></div>
+    <form id="import-form">
+      <label for="diff-input">粘贴 unified diff</label>
+      <textarea id="diff-input" spellcheck="false" placeholder="diff --git a/src/file.ts b/src/file.ts&#10;--- a/src/file.ts&#10;+++ b/src/file.ts&#10;@@ …"></textarea>
+      <label class="file-drop" for="patch-file">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+        <span>拖入 .patch 文件，或<span class="file-link">选择文件</span></span>
+      </label>
+      <input class="visually-hidden" type="file" id="patch-file" accept=".patch,.diff,text/x-diff,text/x-patch">
+      <p id="import-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="subtle" type="button" data-close>取消</button><button class="primary" type="submit">生成讲解</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="steps-dialog" aria-labelledby="steps-title">
+    <div class="dialog-heading"><h2 id="steps-title">编辑步骤</h2><button class="icon-button close" type="button" data-close aria-label="关闭">×</button></div>
+    <ol id="steps-list" class="steps-list"></ol>
+    <div class="dialog-actions"><button type="button" class="secondary" data-close>完成</button><button type="button" class="primary" id="add-step">＋ 点选代码添加</button></div>
+  </dialog>
+
+  <dialog id="export-dialog" aria-labelledby="export-title">
+    <div class="dialog-heading"><h2 id="export-title">导出 HTML</h2><button class="icon-button close" type="button" data-close aria-label="关闭">×</button></div>
+    <p id="export-summary" class="dialog-copy"></p>
+    <ol id="export-list" class="export-list"></ol>
+    <div class="dialog-actions"><button type="button" class="subtle" data-close>取消</button><button type="button" class="primary" id="download">下载 HTML</button></div>
+  </dialog>
+
+  <div class="drop-overlay" id="drop-overlay" hidden aria-hidden="true"><div><span>↓</span><strong>松开以导入 .patch</strong></div></div>
+</body>
+</html>
